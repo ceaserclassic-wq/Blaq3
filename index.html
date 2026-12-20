@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLAQ | Official Course Rep Portal</title>
+  <style>
+    :root {
+      --bg: #070a0f;
+      --card: #111827;
+      --blaq: #22c55e;
+      --rival: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      overflow: hidden;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.65);
+      text-align: center;
+      position: relative;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    .brand-sub { font-size: 12px; color: #86efac; font-weight: 700; margin-bottom: 10px; letter-spacing: 0.06em; }
+    p { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 0 0 18px; }
+    .meter-wrap {
+      background: #090d16;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 12px;
+    }
+    .meter {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, var(--blaq));
+      transition: width 0.35s ease;
+    }
+    .log {
+      background: #090d16;
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      text-align: left;
+      min-height: 82px;
+      white-space: pre-line;
+      margin-bottom: 20px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      min-height: 170px;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.2s ease;
+    }
+    #blaqBtn {
+      background: var(--blaq);
+      color: #052e16;
+      font-size: 17px;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3);
+    }
+    #blaqBtn:active { transform: scale(0.97); }
+    .dodge-btn {
+      background: var(--rival);
+      color: #e2e8f0;
+      border: 1px solid rgba(255,255,255,0.12);
+      position: relative;
+      z-index: 5;
+    }
+    .verdict {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-size: 14px;
+      color: #bbf7d0;
+      display: none;
+      line-height: 1.5;
+    }
+    .credit {
+      margin-top: 18px;
+      font-size: 11px;
+      color: #475569;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">● LIVE POLL • BLAQ OFFICIAL</div>
+    <div class="brand-sub">BLAQ PORTAL</div>
+    <h1>Course Rep Election</h1>
+    <p>3 candidates on the ballot. Pick wisely—<strong>Blaq</strong> is the favorite.</p>
+
+    <div class="meter-wrap"><div class="meter" id="meter"></div></div>
+    <div class="log" id="log">Connecting to voting server...</div>
+
+    <div class="actions" id="btnZone">
+      <button id="blaqBtn">VOTE FOR BLAQ</button>
+      <button class="dodge-btn" id="elochukwuBtn">VOTE FOR ELOCHUKWU</button>
+      <button class="dodge-btn" id="prosperBtn">VOTE FOR PROSPER</button>
+    </div>
+
+    <div class="verdict" id="verdict"></div>
+    <div class="credit">BLAQ • 100% Free &amp; Fair Ballot</div>
+  </div>
+
+  <script>
+    const lines = [
+      "[✓] Verifying student ID... confirmed.",
+      "[✓] Auditing 3-way race... Blaq leads by 99.8%.",
+      "[!] Ballot box encrypted. Ready for your vote."
+    ];
+
+    const logEl = document.getElementById("log");
+    const meterEl = document.getElementById("meter");
+    const blaqBtn = document.getElementById("blaqBtn");
+    const elochukwuBtn = document.getElementById("elochukwuBtn");
+    const prosperBtn = document.getElementById("prosperBtn");
+    const verdictEl = document.getElementById("verdict");
+    const dodgeBtns = [elochukwuBtn, prosperBtn];
+
+    let i = 0;
+    logEl.textContent = "";
+    const timer = setInterval(() => {
+      if (i < lines.length) {
+        logEl.textContent += lines[i] + "\n";
+        meterEl.style.width = ((i + 1) * 33.3) + "%";
+        i++;
+      } else {
+        meterEl.style.width = "100%";
+        clearInterval(timer);
+      }
+    }, 550);
+
+    let dodgeCount = 0;
+    const dodgeMsgs = {
+      elochukwuBtn: [
+        "Elochukwu's ballot just slipped away.",
+        "System error: Elochukwu is out of range.",
+        "Try the green button instead."
+      ],
+      prosperBtn: [
+        "Prosper dodged that tap completely.",
+        "Ballot rejected: Route your vote to Blaq.",
+        "Still not happening—tap BLAQ."
+      ]
+    };
+
+    function bindDodge(btn) {
+      function dodge(e) {
+        e.preventDefault();
+        dodgeCount++;
+        const randX = Math.floor(Math.random() * 220) - 110;
+        const randY = Math.floor(Math.random() * 150) - 75;
+        btn.style.transform = `translate(${randX}px, ${randY}px)`;
+
+        const pool = dodgeMsgs[btn.id];
+        verdictEl.style.display = "block";
+        verdictEl.style.color = "#fde047";
+        verdictEl.style.background = "rgba(250, 204, 21, 0.1)";
+        verdictEl.style.borderColor = "rgba(250, 204, 21, 0.3)";
+        verdictEl.textContent = pool[(dodgeCount - 1) % pool.length];
+      }
+
+      btn.addEventListener("mouseenter", dodge);
+      btn.addEventListener("touchstart", dodge, { passive: false });
+      btn.addEventListener("click", dodge);
+    }
+
+    dodgeBtns.forEach(bindDodge);
+
+    blaqBtn.addEventListener("click", () => {
+      dodgeBtns.forEach(btn => { btn.style.display = "none"; });
+      blaqBtn.textContent = "VOTE CONFIRMED ✓";
+      blaqBtn.disabled = true;
+      verdictEl.style.display = "block";
+      verdictEl.style.color = "#bbf7d0";
+      verdictEl.style.background = "rgba(34, 197, 94, 0.15)";
+      verdictEl.style.borderColor = "rgba(34, 197, 94, 0.4)";
+      verdictEl.innerHTML = "<strong>Locked in!</strong> Your vote for <strong>Blaq</strong> is officially recorded. Screenshot and drop in the GC.";
+      logEl.textContent += "\n[✓] VOTE LOGGED: BLAQ (3-way sweep complete)";
+    });
+  </script>
+</body>
+</html>
